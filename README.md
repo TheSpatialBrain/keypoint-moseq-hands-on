@@ -19,8 +19,12 @@ compared with the KpMS 0.5.2 labels published in the same dataset.
 
 WSL2 stands for *Windows Subsystem for Linux, version 2*: a Linux system that runs inside Windows.
 
-**1. Check whether you have a usable GPU.** No GPU is needed, as the full fit takes several hours on a CPU. On a Mac, skip
-this step: only the CPU is used. On Linux and Windows, run this in a terminal (PowerShell on Windows):
+**1. Check whether you have a usable GPU.** No GPU is needed, as the full fit takes several hours on a CPU.
+
+macOS: nothing to check, go to step 2. Every Mac has a GPU, but JAX, which KpMS uses for its computations, cannot use it,
+so KpMS always runs on the CPU.
+
+Linux and Windows: run this in a terminal (PowerShell on Windows):
 
 ```bash
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
