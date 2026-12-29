@@ -1,0 +1,16 @@
+[project]
+name = "keypoint-moseq-hands-on"
+version = "0.1.0"
+description = "Keypoint-MoSeq test runs on the EBRAINS 3D rat poses"
+readme = "README.md"
+requires-python = "==3.13.*"
+dependencies = [
+    "keypoint-moseq==0.8.10",
+    "jupyterlab",
+]
+
+[project.optional-dependencies]
+cuda = ["keypoint-moseq[cuda]==0.8.10"]  # Linux with an NVIDIA GPU
+
+[tool.uv]
+package = false  # notebooks and one helper module, nothing to build

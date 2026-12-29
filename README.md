@@ -6,12 +6,24 @@ compared with the KpMS 0.5.2 labels published in the same dataset.
 
 ## Install
 
+The environment is managed with [uv](https://docs.astral.sh/uv/getting-started/installation/). `uv.lock` fixes every
+package version, and uv downloads Python 3.13 if it is missing.
+
+On a CPU:
+
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Python 3.10 to 3.14
-pip install -r requirements.txt
-pip install "keypoint-moseq[cuda]==0.8.10"          # only on Linux with an NVIDIA GPU
-jupyter lab
+uv sync
+uv run jupyter lab
 ```
+
+On Linux with an NVIDIA GPU:
+
+```bash
+uv sync --extra cuda
+uv run --extra cuda jupyter lab
+```
+
+Keep `--extra cuda` in both commands, so that the environment always includes the GPU packages.
 
 ## Notebooks
 
@@ -27,7 +39,7 @@ Run them in order.
 Notebooks 3 and 4 use the `quick` profile unless told otherwise:
 
 ```bash
-KPMS_PROFILE=full jupyter lab
+KPMS_PROFILE=full uv run --extra cuda jupyter lab
 ```
 
 `handson.py` holds the download and cleaning code. Data go to `data/` and models to `projects/`, both
