@@ -7,10 +7,29 @@ requires-python = "==3.13.*"
 dependencies = [
     "keypoint-moseq==0.8.10",
     "jupyterlab",
+    "certifi",
 ]
 
 [project.optional-dependencies]
-cuda = ["keypoint-moseq[cuda]==0.8.10"]  # Linux with an NVIDIA GPU
+# NVIDIA GPU: Linux only (and WSL2 on Windows), because JAX has no GPU packages for Windows or macOS
+cuda = ["keypoint-moseq[cuda]==0.8.10; sys_platform == 'linux'"]
 
 [tool.uv]
 package = false  # notebooks and one helper module, nothing to build
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'win32' and platform_machine != 'ARM64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+constraint-dependencies = [
+    # 5.1 has no ready-made package for macOS 13 and 14
+    "opencv-python-headless<5.1",
+    # Intel Macs: the last versions with ready-made packages
+    "jax==0.4.38; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "jaxlib==0.4.38; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "numba==0.62.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "llvmlite==0.45.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "argon2-cffi-bindings==25.1.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "nbconvert==7.16.6; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]

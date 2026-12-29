@@ -3,10 +3,12 @@
 import hashlib
 import json
 import os
+import ssl
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import certifi
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
@@ -36,10 +38,14 @@ SKELETON = [  # as in the published run; used for drawing only
 ]
 FPS = 30
 
+# trust the system's certificates and certifi's, as some systems give Python none
+_SSL = ssl.create_default_context()
+_SSL.load_verify_locations(certifi.where())
+
 
 def list_remote(folder):
     """Files of one dataset folder, as {name, bytes, hash} dictionaries."""
-    with urllib.request.urlopen(f"{BUCKET}?prefix={folder}&limit=5000", timeout=60) as r:
+    with urllib.request.urlopen(f"{BUCKET}?prefix={folder}&limit=5000", timeout=60, context=_SSL) as r:
         return json.load(r)["objects"]
 
 
@@ -56,7 +62,7 @@ def _download(obj, path, tries=4):
         if _is_complete(path, obj):
             return path
         try:
-            with urllib.request.urlopen(f"{BUCKET}/{obj['name']}", timeout=120) as r:
+            with urllib.request.urlopen(f"{BUCKET}/{obj['name']}", timeout=120, context=_SSL) as r:
                 path.write_bytes(r.read())
         except OSError:
             if attempt == tries - 1:

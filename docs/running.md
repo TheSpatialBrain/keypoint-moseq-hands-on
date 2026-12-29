@@ -1,28 +1,31 @@
 # Running the notebooks
 
 1. [Before you start](#before-you-start)
-2. [First run: the quick profile](#first-run-the-quick-profile)
-3. [The full fit](#the-full-fit)
-4. [Working on a remote machine](#working-on-a-remote-machine)
-5. [Is the fit good?](#is-the-fit-good)
-6. [Changing kappa](#changing-kappa)
-7. [Fitting another model](#fitting-another-model)
-8. [Resuming an interrupted fit](#resuming-an-interrupted-fit)
-9. [Files that are written](#files-that-are-written)
-10. [Problems and fixes](#problems-and-fixes)
+2. [Notes for each system](#notes-for-each-system)
+3. [First run: the quick profile](#first-run-the-quick-profile)
+4. [The full fit](#the-full-fit)
+5. [Working on a remote machine](#working-on-a-remote-machine)
+6. [Is the fit good?](#is-the-fit-good)
+7. [Changing kappa](#changing-kappa)
+8. [Fitting another model](#fitting-another-model)
+9. [Resuming an interrupted fit](#resuming-an-interrupted-fit)
+10. [Files that are written](#files-that-are-written)
+11. [Problems and fixes](#problems-and-fixes)
 
 ## Before you start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and git. Everything else is installed by uv:
+Install the project as described in the [README](../README.md#install). Then two conventions hold in this guide:
 
-```bash
-git clone https://github.com/TheSpatialBrain/keypoint-moseq-hands-on
-cd keypoint-moseq-hands-on
-uv sync                  # without a GPU
-uv sync --extra cuda     # Linux with an NVIDIA GPU
-```
+- **GPU:** the commands are written for a CPU. On Linux or WSL2 with an NVIDIA GPU, add `--extra cuda` after `uv run`,
+  every time.
+- **Settings:** some options are set through a variable such as `KPMS_PROFILE`. How to do that depends on the terminal:
 
-The commands below are for a GPU machine. Without a GPU, leave out `--extra cuda`.
+  | Terminal | How | Lasts |
+  |---|---|---|
+  | Linux, macOS, WSL2 | `KPMS_PROFILE=full uv run jupyter lab` | this command only |
+  | Windows PowerShell | `$env:KPMS_PROFILE = "full"`, then `uv run jupyter lab` | until the window is closed |
+
+  In PowerShell, `Remove-Item Env:KPMS_PROFILE` goes back to the default.
 
 **Time and memory.** Measured on a 2-core cloud machine without a GPU, except where noted:
 
@@ -42,12 +45,48 @@ them, which is slower.
 **Disk.** About 1 GB for the data, 2 GB for the environment (several more with the GPU packages), and 3 GB for each
 `full` model.
 
+## Notes for each system
+
+### Windows
+
+- Use **PowerShell**, not Git Bash: the Windows commands in this guide are written for it.
+- Put the project in a short path outside OneDrive, such as `C:\work\keypoint-moseq-hands-on`. Long paths can make the
+  installation fail, and OneDrive would try to synchronise several GB of data.
+- **Do not keep `fitting_progress.pdf` open in Acrobat during a fit.** Acrobat locks the file, KpMS then cannot update
+  it, and the fit stops with a `PermissionError`. Look at a copy instead:
+
+  ```powershell
+  Copy-Item projects\rats3d\full\fitting_progress.pdf $env:TEMP\progress.pdf
+  Invoke-Item $env:TEMP\progress.pdf
+  ```
+
+- Before a long fit, set the computer never to sleep, in *Settings > System > Power*.
+
+### Windows with an NVIDIA GPU (WSL2)
+
+JAX, which KpMS uses for its computations, has no GPU version for Windows itself. The GPU works through WSL2, a Linux
+system inside Windows. The JAX and KpMS documentation both call this experimental.
+
+1. Install the current NVIDIA driver in Windows. Do not install a driver inside Linux.
+2. In PowerShell as administrator, run `wsl --install`, then restart the computer.
+3. Open *Ubuntu* from the Start menu and check that `nvidia-smi` lists the GPU.
+4. In that Ubuntu window, follow the **Linux** instructions, with `--extra cuda`. Clone the project into your Linux home
+   folder (`cd ~`), not under `/mnt/c`, where file access is slow.
+
+### macOS
+
+- The fit runs on the CPU. JAX does not support the GPU of a Mac.
+- To keep the Mac awake during a long fit, put `caffeinate -i` before `uv run`. On a laptop, also leave the lid open and
+  the charger connected.
+- **Intel Macs** get older versions of a few packages, among them JAX 0.4.38 instead of 0.12.2, because newer ones are no
+  longer published for them. The same settings then give a somewhat different model than on other systems.
+
 ## First run: the quick profile
 
 Do this once on every new machine. It fits 16 chunks, 3 % of the data, and shows that everything works.
 
 ```bash
-uv run --extra cuda jupyter lab
+uv run jupyter lab
 ```
 
 Open the notebooks in order, 1 to 4, and choose *Run > Run All Cells* in each. Then check:
@@ -66,20 +105,33 @@ repository, use `git restore notebooks/`, which also discards your own edits to 
 The `full` profile uses all 516 chunks and the published settings. Notebooks 1 and 2 are the same for both profiles,
 so if you have run them, only 3 and 4 are left.
 
-**In JupyterLab**, set the profile before starting it:
+**In JupyterLab**, set the profile before starting it. On Linux and macOS:
 
 ```bash
-KPMS_PROFILE=full uv run --extra cuda jupyter lab
+KPMS_PROFILE=full uv run jupyter lab
 ```
 
-You can also replace the `PROFILE = ...` line in notebook 3 with `PROFILE = "full"`, and the `model_name = ...` line in
-notebook 4 with `model_name = "full"`.
+In Windows PowerShell:
 
-**Without a browser**, which is safer for a fit that lasts hours:
+```powershell
+$env:KPMS_PROFILE = "full"
+uv run jupyter lab
+```
+
+On any system, you can instead replace the `PROFILE = ...` line in notebook 3 with `PROFILE = "full"`, and the
+`model_name = ...` line in notebook 4 with `model_name = "full"`.
+
+**Without a browser**, which is safer for a fit that lasts hours. On Linux and macOS:
 
 ```bash
-KPMS_PROFILE=full uv run --extra cuda jupyter nbconvert --to notebook --execute \
-    --output-dir projects/executed notebooks/03_fit_model.ipynb
+KPMS_PROFILE=full uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/03_fit_model.ipynb
+```
+
+In Windows PowerShell:
+
+```powershell
+$env:KPMS_PROFILE = "full"
+uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/03_fit_model.ipynb
 ```
 
 The executed copy appears in `projects/executed/` at the end. Until then, follow the fit through
@@ -88,8 +140,9 @@ Then run notebook 4 in the same way.
 
 ## Working on a remote machine
 
-Replace `user@gpu-machine` with your own login. If the machine is only reachable through a gateway, add
-`-J user@gateway` after each `ssh`.
+This section assumes that the remote machine runs Linux, with an NVIDIA GPU. The `ssh` commands also work from Windows
+PowerShell and the macOS Terminal. Replace `user@gpu-machine` with your own login. If the machine is only reachable
+through a gateway, add `-J user@gateway` after each `ssh`.
 
 **Keep the fit alive.** A program started over SSH stops when the connection drops, unless it runs inside `tmux`:
 
@@ -229,7 +282,12 @@ If you change the cleaning, the keypoints or the PCA in notebook 2, run it again
 
 | What you see | Cause and fix |
 |---|---|
-| Only `cpu:0` under "Devices" on a GPU machine | The GPU packages are missing. Use `--extra cuda` in both `uv sync` and `uv run`, then restart the kernel. If it persists, check that `nvidia-smi` works. |
+| Only `cpu:0` under "Devices" on a GPU machine | On Windows itself and on a Mac this is normal: only the CPU is supported there. On Linux or WSL2, the GPU packages are missing. Use `--extra cuda` in both `uv sync` and `uv run`, then restart the kernel. If it persists, check that `nvidia-smi` works. |
+| `The current Python platform is not compatible with the lockfile's supported environments` | The system is not supported, for example Windows on ARM. See the table in the README. |
+| Windows: `DLL load failed` when JAX or KpMS is imported | Install the Visual C++ runtime: `winget install --id Microsoft.VCRedist.2015+.x64 -e`, then restart the terminal. |
+| Windows: `KPMS_PROFILE=full` is not recognised | That is the Linux and macOS form. Use `$env:KPMS_PROFILE = "full"`. |
+| Windows: `PermissionError` on `fitting_progress.pdf` | A PDF viewer has the file open. Close it and [resume the fit](#resuming-an-interrupted-fit). |
+| Mac: the installation tries to compile OpenCV | macOS is too old. Version 13 is needed on Apple silicon, 14 on Intel. |
 | `MemoryError`, or the GPU runs out of memory | Another program or notebook may hold the GPU (see "Shared GPU"). Otherwise add `parallel_message_passing=False` to both `fit_model` calls in notebook 3: slower, but lighter. |
 | `results.h5 already contains results for ... recording(s)` | The model name was used before. Its earlier snapshots are already gone, but the new fit is complete: delete the old `results.h5` and run the last cell again. |
 | `a checkpoint for that model already exists ..., saved from different data` | The model name was used with other recordings. Choose a new name, or delete the model folder. |
