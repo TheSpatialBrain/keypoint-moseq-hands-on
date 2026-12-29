@@ -27,7 +27,8 @@ Keep `--extra cuda` in both commands, so that the environment always includes th
 
 ## Notebooks
 
-Run them in order.
+Run them in order. **[docs/running.md](docs/running.md) is the full guide**: remote GPU machines, run times, checking a
+fit, fitting more models, resuming, and common errors.
 
 | Notebook | What it does |
 |---|---|
