@@ -101,6 +101,7 @@ machines, checking a fit, fitting more models, resuming, and common errors.
 | `02_format_and_pca` | cleans the poses, sets up the KpMS project, fits the PCA, checks it against the published run |
 | `03_fit_model` | fits the model: `quick` profile (CPU) or `full` profile (published settings, GPU or several hours on a CPU) |
 | `04_compare_with_published` | durations, usage, agreement with the six published runs, trajectory plots |
+| `05_compare_models` | compares several models of yours by likelihood (EML) and agreement, to choose one |
 
 Notebooks 3 and 4 use the `quick` profile unless told otherwise. On Linux and macOS:
 

@@ -255,6 +255,9 @@ In notebook 4, set the same `model_name` in the first code cell.
 
 With the script, the same is done by `--name full_seed1 --seed 1`, and an existing model is never overwritten.
 
+Once you have at least three models with different seeds, made with the script, notebook 5 compares them and helps you choose
+one. They must be fitted to the same data, and their names must start with `run_`.
+
 To replace a model on purpose, delete its folder first, for example `projects/rats3d/quick`.
 
 ## Resuming an interrupted fit
@@ -296,6 +299,7 @@ the snapshots.
 | `projects/rats3d/<model>/results.h5` | notebook 3 | syllable, latent state, centroid and heading for each frame |
 | `projects/rats3d/<model>/trajectory_plots/` | notebook 4, `run_model.py` | typical movement of each syllable |
 | `projects/rats3d/<model>/run_settings.json` | scripts | settings of the run |
+| `projects/rats3d/model_comparison.csv` | notebook 5 | EML score and syllable statistics of each model |
 | `projects/logs/` | scripts | one log file per run |
 
 `<model>` is `quick`, `full` or the name you chose. Git ignores `data/` and `projects/`, so back up the models you want

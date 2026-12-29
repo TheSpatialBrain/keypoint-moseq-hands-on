@@ -156,6 +156,10 @@ done
 
 `|| break` stops the loop if a run fails. Each full model takes about 3 GB of disk.
 
+Then open notebook 5, `05_compare_models`. It ranks the models by their expected marginal likelihood (EML), shows how much
+they agree, and helps you choose one. It finds all the models whose name starts with `run_`, and needs their checkpoints, so
+run it on the workstation.
+
 ## 7. Bring the results back
 
 On your laptop, in the project folder:
