@@ -4,11 +4,12 @@ import hashlib
 import json
 import os
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("KPMS_DATA", ROOT / "data"))
@@ -65,12 +66,26 @@ def _download(obj, path, tries=4):
     return path
 
 
+def _progress_bar(objects, description):
+    """Progress bar counting the bytes of the files that are done."""
+    total = sum(obj["bytes"] for obj in objects)
+    return tqdm(total=total, desc=description, unit="B", unit_scale=True, ncols=80)
+
+
 def download_chunks(workers=8):
-    """Download `data/3D_pose/by_chunks` (866 MB). Complete files are skipped."""
+    """Download `data/3D_pose/by_chunks` (866 MB) to `CHUNKS`, with a progress bar.
+
+    Files already there and complete are only checked.
+    """
     CHUNKS.mkdir(parents=True, exist_ok=True)
     objects = list_remote("data/3D_pose/by_chunks/")
-    with ThreadPoolExecutor(workers) as pool:
-        return list(pool.map(lambda o: _download(o, CHUNKS / Path(o["name"]).name), objects))
+    paths = []
+    with ThreadPoolExecutor(workers) as pool, _progress_bar(objects, "Pose files") as bar:
+        jobs = {pool.submit(_download, o, CHUNKS / Path(o["name"]).name): o for o in objects}
+        for job in as_completed(jobs):
+            paths.append(job.result())
+            bar.update(jobs[job]["bytes"])
+    return sorted(paths)
 
 
 def load_published_labels():
@@ -84,7 +99,9 @@ def load_published_labels():
     keep += [f"syllable_run_{i}" for i in range(1, 7)] + ["heading"]
     keep += [f"latent_state_{i}" for i in range(8)]
     tables = []
-    for obj in list_remote("data/3D_pose/by_blocks_with_kpMS_labels/"):
+    objects = list_remote("data/3D_pose/by_blocks_with_kpMS_labels/")
+    bar = _progress_bar(objects, "Published labels")
+    for obj in objects:
         slim = PUBLISHED / Path(obj["name"]).name.replace(".csv", ".csv.gz")
         if not slim.exists():
             full = _download(obj, PUBLISHED / Path(obj["name"]).name)
@@ -93,6 +110,8 @@ def load_published_labels():
             partial.rename(slim)
             full.unlink()
         tables.append(pd.read_csv(slim))
+        bar.update(obj["bytes"])
+    bar.close()
     df = pd.concat(tables, ignore_index=True)
     df["recording"] = df.session + "-" + df.block + "-" + df.chunk.map("{:06d}".format)
     return df
