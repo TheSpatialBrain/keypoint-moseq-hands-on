@@ -1,0 +1,91 @@
+# Installs the project on real machines and runs it with the quick profile.
+#
+# - Linux and Windows: on every pull request that changes the code or the packages.
+# - Macs as well: when the pull request has the label "test-mac", or when started by hand
+#   (Actions tab > Test > Run workflow). Mac minutes cost about ten times more than Linux ones.
+#
+# While the repository is private, these runs use the organisation's GitHub Actions allowance.
+
+name: Test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - .github/workflows/test.yml
+      - pyproject.toml
+      - uv.lock
+      - handson.py
+      - scripts/**
+      - notebooks/**
+
+permissions:
+  contents: read
+
+concurrency:  # a new version of a pull request stops the test of the previous one
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data:
+    name: Data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6  # downloaded from EBRAINS once, then reused
+        with:
+          path: data
+          key: ebrains-data-v1
+          enableCrossOsArchive: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v10.4.2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: uv run python -c "import handson as ho; ho.download_chunks(); ho.load_published_labels()"
+
+  test:
+    name: ${{ matrix.system }}
+    needs: data
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON((github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'test-mac')) && '["ubuntu-latest", "windows-latest", "macos-15", "macos-15-intel"]' || '["ubuntu-latest", "windows-latest"]') }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install
+        run: uv sync --locked
+      - name: Download one file from EBRAINS
+        run: uv run python -c "import handson as ho; ho.CHUNKS.mkdir(parents=True); o = ho.list_remote('data/3D_pose/by_chunks/')[0]; print(ho._download(o, ho.CHUNKS / o['name'].split('/')[-1]))"
+      - name: Get the other files from the cache
+        uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: ebrains-data-v1
+          enableCrossOsArchive: true
+      - name: Notebook 1
+        run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/01_get_and_check_data.ipynb
+      - name: Notebook 2
+        run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/02_format_and_pca.ipynb
+      - name: Notebook 3
+        run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/03_fit_model.ipynb
+      - name: Notebook 4
+        run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/04_compare_with_published.ipynb
+      - name: Script run_model.py
+        run: uv run python scripts/run_model.py --name test_script --ar-iters 25 --full-iters 25 --csv
+      - name: Script kappa_scan.py
+        run: uv run python scripts/kappa_scan.py --kappas 1e5 1e6 --ar-iters 25 --full-iters 25
+      - name: Keep the executed notebooks and the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ matrix.system }}
+          path: |
+            projects/executed
+            projects/logs
+          retention-days: 7
+          if-no-files-found: ignore
