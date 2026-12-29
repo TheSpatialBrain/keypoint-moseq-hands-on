@@ -3,14 +3,15 @@
 1. [Before you start](#before-you-start)
 2. [Notes for each system](#notes-for-each-system)
 3. [First run: the quick profile](#first-run-the-quick-profile)
-4. [The full fit](#the-full-fit)
-5. [Working on a remote machine](#working-on-a-remote-machine)
-6. [Is the fit good?](#is-the-fit-good)
-7. [Changing kappa](#changing-kappa)
-8. [Fitting another model](#fitting-another-model)
-9. [Resuming an interrupted fit](#resuming-an-interrupted-fit)
-10. [Files that are written](#files-that-are-written)
-11. [Problems and fixes](#problems-and-fixes)
+4. [Your own copies of the notebooks](#your-own-copies-of-the-notebooks)
+5. [The full fit](#the-full-fit)
+6. [Working on a remote machine](#working-on-a-remote-machine)
+7. [Is the fit good?](#is-the-fit-good)
+8. [Changing kappa](#changing-kappa)
+9. [Fitting another model](#fitting-another-model)
+10. [Resuming an interrupted fit](#resuming-an-interrupted-fit)
+11. [Files that are written](#files-that-are-written)
+12. [Problems and fixes](#problems-and-fixes)
 
 ## Before you start
 
@@ -89,7 +90,7 @@ Do this once on every new machine. It fits 16 chunks, 3 % of the data, and shows
 uv run jupyter lab
 ```
 
-Open the notebooks in order, 1 to 4, and choose *Run > Run All Cells* in each. Then check:
+Open your [own copies](#your-own-copies-of-the-notebooks) of the notebooks in order, 1 to 4, and choose *Run > Run All Cells* in each. Then check:
 
 - **Notebook 2, first cell:** "Devices" lists your GPU, if you have one.
 - **Notebook 2, PCA:** 90 % of the variance is reached with 8 components.
@@ -97,8 +98,24 @@ Open the notebooks in order, 1 to 4, and choose *Run > Run All Cells* in each. T
 - **Notebook 4:** the tables and figures appear. Do not interpret the syllables: with so little data the model
   finds about 8 of them, lasting longer than in the published runs.
 
-Running a notebook changes its saved outputs, so git shows it as modified. To go back to the version in the
-repository, use `git restore notebooks/`, which also discards your own edits to the notebooks.
+## Your own copies of the notebooks
+
+Running a notebook changes its saved outputs. Git then sees it as modified, and `git pull` refuses to update it. To avoid
+this, run copies whose names start with `my_`, which git ignores:
+
+```bash
+uv run python scripts/copy_notebooks.py
+```
+
+The copies must stay in the `notebooks` folder, where they find `handson.py`. The command never replaces an existing copy.
+You can also make copies by hand, for example `my_03_test.ipynb`.
+
+**To update the project,** run `git pull`, then `uv sync`. Your copies do not change. To get the new version of a notebook,
+rename or delete your copy and run the command again.
+
+**If you ran an original notebook and `git pull` refuses,** `git restore notebooks/` puts the originals back. This discards
+your changes to them, but does not touch your `my_` copies. To keep your changes, first save the notebook under a `my_`
+name.
 
 ## The full fit
 
@@ -303,6 +320,7 @@ If you change the cleaning, the keypoints or the PCA in notebook 2, run it again
 | `config.yml` or `pca.p` not found | Run notebook 2 first. |
 | `results.h5` not found in notebook 4 | Notebook 3 did not finish for this model, or notebook 4 is looking at another `model_name`. |
 | `size or checksum does not match` | The download was cut. Run the cell again: complete files are skipped. |
+| `Your local changes to the following files would be overwritten by merge` | You ran an original notebook. See [Your own copies of the notebooks](#your-own-copies-of-the-notebooks). |
 | The first iteration is slow | Normal. The code is being compiled; later sessions reuse it. |
 
 For KpMS itself, see its [tutorial](https://keypoint-moseq.readthedocs.io/en/stable/modeling.html) and

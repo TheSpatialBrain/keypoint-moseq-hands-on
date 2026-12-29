@@ -1,5 +1,7 @@
 data/
 projects/
+# your own copies of the notebooks
+notebooks/my_*
 .ipynb_checkpoints/
 __pycache__/
 .venv/

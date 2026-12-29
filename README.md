@@ -84,6 +84,14 @@ uv downloads Python 3.13 if it is missing, and `uv.lock` fixes every package ver
 
 ## Notebooks
 
+**Work on your own copies**, so that you can still get updates with `git pull`:
+
+```bash
+uv run python scripts/copy_notebooks.py
+```
+
+This makes `my_01_...ipynb`, `my_02_...ipynb` and so on in the `notebooks` folder. Git ignores them.
+
 Run them in order. **[docs/running.md](docs/running.md) is the full guide**: notes for each system, run times, remote
 machines, checking a fit, fitting more models, resuming, and common errors.
 
