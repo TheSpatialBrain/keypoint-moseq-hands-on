@@ -4,6 +4,9 @@ Test runs of [Keypoint-MoSeq](https://github.com/dattalab/keypoint-moseq) 0.8.10
 [Fayat & Dugué, EBRAINS](https://doi.org/10.25493/8ATR-V87) (`data/3D_pose/by_chunks`, CC BY),
 compared with the KpMS 0.5.2 labels published in the same dataset.
 
+**Keypoint-MoSeq links:** [GitHub repository](https://github.com/dattalab/keypoint-moseq) ·
+[documentation](https://keypoint-moseq.readthedocs.io/en/stable/)
+
 ## Install
 
 The environment is managed with [uv](https://docs.astral.sh/uv/getting-started/installation/). `uv.lock` fixes every
