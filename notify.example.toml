@@ -1,0 +1,12 @@
+# Email settings for the scripts. Copy this file to notify.toml, then fill it in:
+#
+#     cp notify.example.toml notify.toml
+#     chmod 600 notify.toml        # Linux and macOS: only you can read it
+#
+# notify.toml is ignored by git. Never write a password in a script or in this example file.
+
+host = "smtp.gmail.com"
+port = 465                      # 465, or 587 if your provider asks for STARTTLS
+user = "your.name@gmail.com"    # the account that sends the email
+password = ""                   # an app password, NOT the password of your account
+to = "your.name@gmail.com"      # who receives it

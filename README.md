@@ -107,6 +107,20 @@ $env:KPMS_PROFILE = "full"
 uv run jupyter lab
 ```
 
+## Scripts, for long runs
+
+The full fit takes hours. These scripts do the work of the notebooks on their own, typically on a remote GPU machine, and
+can send you an email when they end:
+
+| Script | What it does |
+|---|---|
+| `scripts/run_model.py` | runs a complete model, from the download to the trajectory plots |
+| `scripts/kappa_scan.py` | compares several values of kappa |
+
+**[docs/long_runs.md](docs/long_runs.md) is a step-by-step tutorial**: `ssh`, `tmux`, email, kappa scan, full run.
+
+## Files
+
 `handson.py` holds the download and cleaning code. Data go to `data/` and models to `projects/`, both
 ignored by git. Set `KPMS_DATA` or `KPMS_PROJECTS` to put them elsewhere.
 

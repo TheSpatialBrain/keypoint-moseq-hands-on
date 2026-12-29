@@ -121,7 +121,15 @@ uv run jupyter lab
 On any system, you can instead replace the `PROFILE = ...` line in notebook 3 with `PROFILE = "full"`, and the
 `model_name = ...` line in notebook 4 with `model_name = "full"`.
 
-**Without a browser**, which is safer for a fit that lasts hours. On Linux and macOS:
+**With a script**, the best choice for a fit that lasts hours, especially on a remote machine:
+
+```bash
+uv run python scripts/run_model.py --profile full --name full
+```
+
+See [Long runs on a remote GPU machine](long_runs.md). Use `--name full` only if you have no model of that name yet.
+
+**As a notebook, without a browser.** On Linux and macOS:
 
 ```bash
 KPMS_PROFILE=full uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/03_fit_model.ipynb
@@ -144,15 +152,9 @@ This section assumes that the remote machine runs Linux, with an NVIDIA GPU. The
 PowerShell and the macOS Terminal. Replace `user@gpu-machine` with your own login. If the machine is only reachable
 through a gateway, add `-J user@gateway` after each `ssh`.
 
-**Keep the fit alive.** A program started over SSH stops when the connection drops, unless it runs inside `tmux`:
-
-```bash
-ssh user@gpu-machine
-tmux new -s kpms          # start a session
-# ... run the nbconvert command from the previous section ...
-# press Ctrl+B, then D, to leave it running; you can now log out
-tmux attach -t kpms       # come back to it later
-```
+**For a fit of several hours, use the scripts** instead of the notebooks: they run in the background and send an email at
+the end. The tutorial [Long runs on a remote GPU machine](long_runs.md) explains this step by step, including `tmux`, which
+keeps a program running after you disconnect.
 
 **Open JupyterLab in your own browser.** On the GPU machine, inside `tmux`:
 
@@ -209,8 +211,8 @@ a `full` model is far from 367 ms.
    published run. The `kappa` in notebook 2 is only a starting value, which notebook 3 replaces.
 2. Give the model a new name (next section).
 
-Do not tune kappa on the `quick` profile, because its effect depends on the amount of data. The KpMS documentation has
-code for an [automatic scan](https://keypoint-moseq.readthedocs.io/en/latest/advanced.html#automatic-kappa-scan).
+Do not tune kappa on the `quick` profile, because its effect depends on the amount of data. To compare
+several values, use the [kappa scan script](long_runs.md#4-choose-kappa-with-a-scan).
 
 ## Fitting another model
 
@@ -234,9 +236,13 @@ Before a second fit, change two lines in notebook 3:
 
 In notebook 4, set the same `model_name` in the first code cell.
 
+With the script, the same is done by `--name full_seed1 --seed 1`, and an existing model is never overwritten.
+
 To replace a model on purpose, delete its folder first, for example `projects/rats3d/quick`.
 
 ## Resuming an interrupted fit
+
+For a model started with a script, see [here](long_runs.md#8-resume-after-an-interruption). This section is for notebook 3.
 
 A snapshot is saved every 25 iterations, so at most 25 are lost. **Do not run the stage 1 cell again**: it would delete
 the snapshots.
@@ -271,7 +277,9 @@ the snapshots.
 | `projects/rats3d/<model>/checkpoint.h5` | notebook 3 | all snapshots of the fit |
 | `projects/rats3d/<model>/fitting_progress.pdf` | notebook 3 | the progress plots |
 | `projects/rats3d/<model>/results.h5` | notebook 3 | syllable, latent state, centroid and heading for each frame |
-| `projects/rats3d/<model>/trajectory_plots/` | notebook 4 | typical movement of each syllable |
+| `projects/rats3d/<model>/trajectory_plots/` | notebook 4, `run_model.py` | typical movement of each syllable |
+| `projects/rats3d/<model>/run_settings.json` | scripts | settings of the run |
+| `projects/logs/` | scripts | one log file per run |
 
 `<model>` is `quick`, `full` or the name you chose. Git ignores `data/` and `projects/`, so back up the models you want
 to keep. To store them elsewhere, set `KPMS_DATA` and `KPMS_PROJECTS` to full paths before starting Jupyter.
