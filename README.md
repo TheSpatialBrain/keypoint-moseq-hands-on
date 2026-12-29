@@ -40,7 +40,7 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
   If the list shows an NVIDIA card, install its driver from [nvidia.com/drivers](https://www.nvidia.com/drivers) or, on
   Linux, with your package manager, then try `nvidia-smi` again. If it shows only Intel or AMD, use the CPU.
 
-**2. Install git and [uv](https://docs.astral.sh/uv/getting-started/installation/)**, then open a new terminal.
+**2. Install git and [uv](https://docs.astral.sh/uv/getting-started/installation/).**
 
 Windows, in PowerShell:
 
@@ -59,7 +59,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh      # uv
 
 Linux: install git with your package manager, then uv with the same `curl` command.
 
-**3. Get the project and start it.** The commands are the same on every system:
+**3. Get the project and start it.** Open a new terminal first, because one that was already open may not find `git` and
+`uv`. The commands are the same on every system:
 
 ```bash
 git clone https://github.com/TheSpatialBrain/keypoint-moseq-hands-on
