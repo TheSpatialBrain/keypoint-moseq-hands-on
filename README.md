@@ -17,9 +17,30 @@ compared with the KpMS 0.5.2 labels published in the same dataset.
 | Mac with an Intel processor, macOS 14 or later | yes, with older package versions | CPU |
 | Windows on ARM | no | |
 
-No GPU is needed: the full fit takes several hours on a CPU.
+WSL2 stands for *Windows Subsystem for Linux, version 2*: a Linux system that runs inside Windows.
 
-**1. Install git and [uv](https://docs.astral.sh/uv/getting-started/installation/)**, then open a new terminal.
+**1. Check whether you have a usable GPU.** No GPU is needed, as the full fit takes several hours on a CPU. On a Mac, skip
+this step: only the CPU is used. On Linux and Windows, run this in a terminal (PowerShell on Windows):
+
+```bash
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+```
+
+- **It prints a table**, for example `NVIDIA GeForce RTX 3080, 10240 MiB, 580.95.05`: you have an NVIDIA GPU, and this is
+  its model, memory and driver version. KpMS can use it if it is a GeForce GTX 900 or newer and the driver is version 525
+  or newer. On Windows, that also takes WSL2; without it, KpMS runs on the CPU.
+- **The command is not found or fails:** there is no NVIDIA GPU, or its driver is not installed. This lists the graphics
+  cards of any brand:
+
+  | System | Command |
+  |---|---|
+  | Linux | `lspci \| grep -iE "vga\|3d\|display"` |
+  | Windows PowerShell | `(Get-CimInstance Win32_VideoController).Name` |
+
+  If the list shows an NVIDIA card, install its driver from [nvidia.com/drivers](https://www.nvidia.com/drivers) or, on
+  Linux, with your package manager, then try `nvidia-smi` again. If it shows only Intel or AMD, use the CPU.
+
+**2. Install git and [uv](https://docs.astral.sh/uv/getting-started/installation/)**, then open a new terminal.
 
 Windows, in PowerShell:
 
@@ -38,7 +59,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh      # uv
 
 Linux: install git with your package manager, then uv with the same `curl` command.
 
-**2. Get the project and start it.** The commands are the same on every system:
+**3. Get the project and start it.** The commands are the same on every system:
 
 ```bash
 git clone https://github.com/TheSpatialBrain/keypoint-moseq-hands-on
@@ -47,7 +68,7 @@ uv sync
 uv run jupyter lab
 ```
 
-On Linux or WSL2 with an NVIDIA GPU, use these last two lines instead:
+If step 1 found a usable NVIDIA GPU and you are on Linux or in WSL2, replace the last two lines with:
 
 ```bash
 uv sync --extra cuda
