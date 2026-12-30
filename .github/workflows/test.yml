@@ -75,8 +75,14 @@ jobs:
         run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/03_fit_model.ipynb
       - name: Notebook 4
         run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/04_compare_with_published.ipynb
-      - name: Script run_model.py
-        run: uv run python scripts/run_model.py --name test_script --ar-iters 25 --full-iters 25 --csv
+      - name: Script run_model.py, three short models
+        shell: bash  # also on Windows, so that the loop stops at the first failure
+        run: |
+          for i in 1 2 3; do
+            uv run python scripts/run_model.py --name run_$i --seed $i --ar-iters 25 --full-iters 25 --csv
+          done
+      - name: Notebook 5, on these three models
+        run: uv run jupyter nbconvert --to notebook --execute --output-dir projects/executed notebooks/05_compare_models.ipynb
       - name: Script kappa_scan.py
         run: uv run python scripts/kappa_scan.py --kappas 1e5 1e6 --ar-iters 25 --full-iters 25
       - name: Keep the executed notebooks and the logs

@@ -135,7 +135,7 @@ ignored by git. Set `KPMS_DATA` or `KPMS_PROJECTS` to put them elsewhere.
 
 ## Automatic tests
 
-GitHub installs the project and runs notebooks 1 to 4 and the scripts, with the `quick` profile, on Linux and Windows for
+GitHub installs the project and runs the five notebooks and the scripts, with the `quick` profile, on Linux and Windows for
 each pull request that changes the code. To test on Macs too, add the label `test-mac` to the pull request, or start the
 test by hand: *Actions > Test > Run workflow*. Mac minutes are the most expensive, so use them before a workshop or when
 packages change. The settings are in `.github/workflows/test.yml`.
